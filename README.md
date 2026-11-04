@@ -1,0 +1,158 @@
+# FM_FRAMEWORK
+
+An image generation research framework based on **Flow Matching**. Focused on **MNIST / CIFAR-10**: learn a continuous-time vector field via velocity matching, then integrate an ODE from noise to the data distribution.
+
+---
+
+## Design
+
+- **Config-driven**: switch dataset / model / path / solver via YAML and CLI overrides without code changes.
+- **Registry-based**: register new components with `@*_REGISTRY.register("name")` and add one mapping line in the matching `catalog.py`.
+- **Separation of concerns**:
+
+```
+dataset → dataloader → coupling → path → conditioner → model → loss
+                                                    ↘ solver / evaluation
+```
+
+| Module | Role |
+|--------|------|
+| `datasets/` | Sample target `x1` (and optional `label`) |
+| `dataloaders/` | `sample_batch` → batch |
+| `couplings/` | Build `(x0, x1)` from `x1` |
+| `paths/` | Sample `t`, build `xt` and regression target |
+| `conditioners/` | Turn labels into conditioning vector `cond` |
+| `models/` | Predict vector field / endpoint `pred` |
+| `loss/` | Training objective |
+| `solvers/` | ODE sampling (no gradients) |
+| `evaluation/` | FID pipeline (adapters / samplers / metrics) |
+| `trainer.py` | Train / validate / checkpoint / plot |
+
+---
+
+## Layout
+
+```
+FM_FRAMEWORK/
+├── train.py / sample.py / evaluate.py   # entry points
+├── trainer.py / config.py
+├── configs/config.yaml                  # default experiment config
+├── conditioners/  couplings/  paths/  loss/  solvers/
+├── datasets/                            # mnist, cifar10 (code)
+├── dataloaders/                         # image batching
+├── models/                              # mlp, conv_image, unet, dit
+├── evaluation/                          # FID pipeline + metrics
+├── data/                                # download cache (gitignored)
+└── utils/                               # build / cli / io / seed ...
+```
+
+---
+
+## Quick start
+
+### Install
+
+```bash
+pip install -r requirements.txt
+```
+
+For GPU, install the matching `torch` / `torchvision` for your CUDA build from the [PyTorch website](https://pytorch.org/get-started/locally/), then run the command above. Optional OT couplings (Sinkhorn, etc.) need `pot` (see comments in `requirements.txt`).
+
+### Train (default: MNIST + UNet)
+
+```bash
+python train.py --config configs/config.yaml
+```
+
+Common overrides:
+
+```bash
+python train.py --config configs/config.yaml --epochs 10 --device cuda --model unet
+python train.py --config configs/config.yaml --dataset cifar10 --model dit --output_dir outputs/cifar10_dit
+```
+
+Conditional generation (Classifier-Free Guidance):
+
+```bash
+python train.py --config configs/config.yaml \
+  --conditioner cfg --cond_source label --num_classes 10 --cond_dim 128 \
+  --drop_ratio 0.1 --guidance_scale 1.5
+```
+
+Checkpoints are saved under `output_dir/checkpoints/`. The best validation checkpoint is named `checkpoint-best-epoch=*.pth`.
+
+### Sample
+
+```bash
+python sample.py --config configs/config.yaml \
+  --ckpt outputs/exp_mnist_conv/checkpoints/checkpoint-best-epoch=19.pth \
+  --save_name demo.png
+```
+
+Images are written to `output_dir/samples_from_ckpt/`.
+
+### Evaluate FID
+
+```bash
+python evaluate.py --config configs/config.yaml \
+  --ckpt outputs/exp_mnist_conv/checkpoints/checkpoint-best-epoch=19.pth \
+  --fid_num_samples 5000
+```
+
+---
+
+## Swappable components
+
+String keys must match the names registered in each package's `catalog.py`.
+
+| Kind | Options |
+|------|---------|
+| `dataset` | `mnist`, `cifar10` |
+| `dataloader` | `image` |
+| `model` | `unet`, `dit`, `conv_image`, `mlp` |
+| `coupling` | `independent`, `conditional_*`, `batch_*`, `stable`, `heuristic` |
+| `path` | `linear`, `triangle`, `riemannian`, `slerp`, `brownian`, `schrodinger`, `discrete_*` |
+| `loss` | `std`, `contrastive`, `incorporating_score` |
+| `solver` | `euler`, `heun`, `euler_maruyama`, `physics_constrained` |
+| `conditioner` | `none`, `cfg` |
+| `metrics` | `fid` |
+
+Default linear path:
+
+\[
+x_t = (1-t)\,x_0 + t\,x_1,\qquad u_t = x_1 - x_0
+\]
+
+`loss: std` applies MSE between `pred` and the path target. Sampling defaults to explicit Euler integration.
+
+---
+
+## Configuration
+
+Main config: `configs/config.yaml`. Load order is **defaults → YAML → CLI**. Unknown keys raise an error.
+
+CIFAR-10 example fields:
+
+```yaml
+dataset: cifar10
+dataloader: image
+model: unet
+cifar10_root: data/cifar10
+cifar10_train: true
+cifar10_download: true
+# For mlp set data_dim: 3072 (3*32*32); conv models mainly use dataset.num_channels
+```
+
+Datasets download on first run into `data/mnist/` or `data/cifar10/`.
+
+---
+
+## Adding a component
+
+1. Implement the class and register it, e.g. `@MODEL_REGISTRY.register("my_unet")`.
+2. Add `"my_unet": "models.my_unet"` to the corresponding `*_MODULES` in `catalog.py`.
+3. If new hyperparameters are needed, add fields to `config.Config` and wire them in `utils/build.py`.
+
+One training step matches the code path:
+
+`x1` → coupling `(x0,x1)` → path `(xt,t,target)` → conditioner → model → loss → backward.

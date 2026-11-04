@@ -1,0 +1,11 @@
+**/__pycache__/
+outputs/
+benchmarks/
+data/
+
+# local experiment artifacts (if recreated)
+result.csv
+result_*.csv
+*.log
+*.pdf
+*.txt
