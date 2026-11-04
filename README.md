@@ -145,6 +145,15 @@ cifar10_download: true
 
 Datasets download on first run into `data/mnist/` or `data/cifar10/`.
 
+### Dataset links
+
+| Dataset | Homepage | Download |
+|---------|----------|----------|
+| MNIST | [yann.lecun.com/exdb/mnist](http://yann.lecun.com/exdb/mnist/) | PyTorch mirror used by this repo: [train-images](https://ossci-datasets.s3.amazonaws.com/mnist/train-images-idx3-ubyte.gz), [train-labels](https://ossci-datasets.s3.amazonaws.com/mnist/train-labels-idx1-ubyte.gz), [t10k-images](https://ossci-datasets.s3.amazonaws.com/mnist/t10k-images-idx3-ubyte.gz), [t10k-labels](https://ossci-datasets.s3.amazonaws.com/mnist/t10k-labels-idx1-ubyte.gz) |
+| CIFAR-10 | [cs.toronto.edu/~kriz/cifar](https://www.cs.toronto.edu/~kriz/cifar.html) | [cifar-10-python.tar.gz](https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz) |
+
+With `*_download: true` (default), the first run fetches these into `data/`. You can also place the archives/files there manually and set `*_download: false`.
+
 ---
 
 ## Adding a component
