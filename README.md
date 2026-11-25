@@ -36,7 +36,13 @@ dataset → dataloader → coupling → path → conditioner → model → loss
 FM_FRAMEWORK/
 ├── train.py / sample.py / evaluate.py   # entry points
 ├── trainer.py / config.py
-├── configs/config.yaml                  # default experiment config
+├── requirements.txt                     # Python dependencies
+├── configs/
+│   ├── config.yaml                      # default experiment config
+│   ├── ablation_mnist_unet.yaml         # Table 6 MNIST U-Net base config
+│   └── ablation_cross/                  # 8 YAML configs for 2x2x2x2 cross-setting ablations
+├── scripts/ablation_cross/              # single / multi-GPU runners & FID table summarizer
+├── docs/ABLATION_CROSS.md               # detailed cross-setting ablation guide (CN)
 ├── conditioners/  couplings/  paths/  loss/  solvers/
 ├── datasets/                            # mnist, cifar10 (code)
 ├── dataloaders/                         # image batching
@@ -97,6 +103,52 @@ Images are written to `output_dir/samples_from_ckpt/`.
 python evaluate.py --config configs/config.yaml \
   --ckpt outputs/exp_mnist_conv/checkpoints/checkpoint-best-epoch=19.pth \
   --fid_num_samples 5000
+```
+
+---
+
+## Cross-Setting Ablation Study (Paper Table 6 Extended)
+
+A complete **2 × 2 × 2 × 2 factorial ablation** on **MNIST + U-Net** (`30`-step sampling, `seed=42`, `epochs=200`, `early_stop_patience=100`, `CFG cond_dim=128, drop_ratio=0.1`) is organized under `configs/ablation_cross/` and `scripts/ablation_cross/`.
+
+See the detailed Chinese handoff & multi-GPU cluster guide in **[`docs/ABLATION_CROSS.md`](docs/ABLATION_CROSS.md)** (includes intranet/offline MNIST & InceptionV3 setup, `tmux` tips, per-experiment commands, and reference RTX 4090 results).
+
+### Experiment Matrix (8 Models × 2 Samplers)
+
+| ID | Config (`configs/ablation_cross/`) | Coupling | Path | Loss | Paper Euler-30 | Paper Heun-30 | Status |
+|---|---|---|---|---|---:|---:|---|
+| `01` | `01_ind_linear_cfm.yaml` | Independent | Linear | CFM (`std`) | 3.28 | 2.64 | Baseline reproduced |
+| `02` | `02_ind_linear_contrastive.yaml` | Independent | Linear | Contrastive (`λ=0.2`) | 2.52 | **Run** | Missing Heun-30 |
+| `03` | `03_cond_linear_cfm.yaml` | Conditional (`α=0.01`) | Linear | CFM (`std`) | 2.82 | **Run** | Missing Heun-30 |
+| `04` | `04_cond_linear_contrastive.yaml` | Conditional (`α=0.01`) | Linear | Contrastive (`λ=0.2`) | **Run first** | **Run** | Running on AutoDL |
+| `05` | `05_ind_triangle_cfm.yaml` | Independent | Triangle | CFM (`std`) | 3.99 | **Run** | Missing Heun-30 |
+| `06` | `06_ind_triangle_contrastive.yaml` | Independent | Triangle | Contrastive (`λ=0.2`) | **Run** | **Run** | New cross-setting |
+| `07` | `07_cond_triangle_cfm.yaml` | Conditional (`α=0.01`) | Triangle | CFM (`std`) | **Run** | **Run** | New cross-setting |
+| `08` | `08_cond_triangle_contrastive.yaml` | Conditional (`α=0.01`) | Triangle | Contrastive (`λ=0.2`) | **Run** | **Run** | New cross-setting |
+
+### Quick Commands
+
+```bash
+# 1. Fast 1-minute environment verification (train 10 steps + Euler/Heun FID)
+bash scripts/ablation_cross/run_all.sh --smoke --output-root outputs/smoke_test 06
+
+# 2. Run one experiment (trains + auto-evaluates Euler-30 & Heun-30 at w=0.7 and w=1.0)
+GPU=0 bash scripts/ablation_cross/run_one.sh 06_ind_triangle_contrastive
+
+# 3. Run the 3 new cross-settings (06, 07, 08) in parallel on 3 GPUs
+bash scripts/ablation_cross/run_all.sh --group new --gpus 0,1,2 --skip-done
+
+# 4. Run all 6 remaining experiments (06, 07, 08, 02, 03, 05) across 4 GPUs
+bash scripts/ablation_cross/run_all.sh --group todo --gpus 0,1,2,3 --skip-done
+
+# 5. Run the entire 8-row matrix on 8 GPUs for unified-environment comparison
+bash scripts/ablation_cross/run_all.sh --group all --gpus 0,1,2,3,4,5,6,7 --skip-done
+
+# 6. Evaluate an existing checkpoint only (no retraining)
+GPU=0 bash scripts/ablation_cross/eval_one.sh 02_ind_linear_contrastive /path/to/checkpoint.pth
+
+# 7. Print / export aggregated Markdown & CSV FID tables
+python scripts/ablation_cross/summarize.py --output-root outputs/ablation_cross
 ```
 
 ---

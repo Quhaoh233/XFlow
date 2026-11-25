@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Shared helpers for XFlow 2x2x2x2 cross-setting ablation experiments.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+
+# Prevent OpenBLAS / OMP thread oversubscription on many-core CPU servers
+# (critical for scipy.linalg.sqrtm during FID evaluation).
+export MPLBACKEND="${MPLBACKEND:-Agg}"
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-8}"
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-8}"
+export MKL_NUM_THREADS="${MKL_NUM_THREADS:-8}"
+export NUMEXPR_NUM_THREADS="${NUMEXPR_NUM_THREADS:-8}"
+
+PYTHON_BIN="${PYTHON_BIN:-python}"
+OUTPUT_ROOT="${OUTPUT_ROOT:-${REPO_ROOT}/outputs/ablation_cross}"
+GUIDANCE_SCALES="${GUIDANCE_SCALES:-0.7 1.0}"
+SOLVERS="${SOLVERS:-euler heun}"
+SAMPLE_STEPS="${SAMPLE_STEPS:-30}"
+FID_NUM_SAMPLES="${FID_NUM_SAMPLES:-10000}"
+
+ALL_CROSS_EXPS=(
+    "01_ind_linear_cfm"
+    "02_ind_linear_contrastive"
+    "03_cond_linear_cfm"
+    "04_cond_linear_contrastive"
+    "05_ind_triangle_cfm"
+    "06_ind_triangle_contrastive"
+    "07_cond_triangle_cfm"
+    "08_cond_triangle_contrastive"
+)
+
+# Resolve short IDs (e.g. "6", "06", "06_ind_triangle_contrastive") to canonical experiment name.
+resolve_exp_name() {
+    local raw="$1"
+    case "$raw" in
+        1|01|01_ind_linear_cfm)           echo "01_ind_linear_cfm" ;;
+        2|02|02_ind_linear_contrastive)   echo "02_ind_linear_contrastive" ;;
+        3|03|03_cond_linear_cfm)          echo "03_cond_linear_cfm" ;;
+        4|04|04_cond_linear_contrastive)  echo "04_cond_linear_contrastive" ;;
+        5|05|05_ind_triangle_cfm)         echo "05_ind_triangle_cfm" ;;
+        6|06|06_ind_triangle_contrastive) echo "06_ind_triangle_contrastive" ;;
+        7|07|07_cond_triangle_cfm)        echo "07_cond_triangle_cfm" ;;
+        8|08|08_cond_triangle_contrastive) echo "08_cond_triangle_contrastive" ;;
+        *)
+            echo "ERROR: Unknown experiment ID '${raw}'." >&2
+            echo "Valid IDs: 01..08 or full names (${ALL_CROSS_EXPS[*]})" >&2
+            return 1
+            ;;
+    esac
+}
+
+exp_config_path() {
+    local exp_name="$1"
+    echo "${REPO_ROOT}/configs/ablation_cross/${exp_name}.yaml"
+}
