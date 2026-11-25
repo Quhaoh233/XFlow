@@ -55,19 +55,19 @@ def _processed_exists(root: str) -> bool:
     )
 
 
-def _sync_raw_to_legacy_root(root: str, source_raw: str) -> None:
-    """Sync raw files into ``{root}/raw`` (path expected by legacy torchvision)."""
-    dest_raw = os.path.join(root, "raw")
-    os.makedirs(dest_raw, exist_ok=True)
-    if os.path.normcase(os.path.abspath(source_raw)) == os.path.normcase(
-        os.path.abspath(dest_raw)
-    ):
-        return
-    for name in _RAW_FILES:
-        src = os.path.join(source_raw, name)
-        dst = os.path.join(dest_raw, name)
-        if not os.path.isfile(dst):
-            shutil.copy2(src, dst)
+def _sync_raw_dirs(root: str, source_raw: str) -> None:
+    """Sync raw files into both ``{root}/raw`` (legacy) and ``{root}/MNIST/raw`` (modern torchvision)."""
+    for dest_raw in (os.path.join(root, "raw"), os.path.join(root, "MNIST", "raw")):
+        os.makedirs(dest_raw, exist_ok=True)
+        if os.path.normcase(os.path.abspath(source_raw)) == os.path.normcase(
+            os.path.abspath(dest_raw)
+        ):
+            continue
+        for name in _RAW_FILES:
+            src = os.path.join(source_raw, name)
+            dst = os.path.join(dest_raw, name)
+            if not os.path.isfile(dst):
+                shutil.copy2(src, dst)
 
 
 def _build_processed_from_raw(root: str) -> None:
@@ -119,7 +119,7 @@ def prepare_mnist_root(root: str, download: bool) -> tuple[str, bool]:
 
     raw_dir = _find_raw_dir(root)
     if raw_dir is not None:
-        _sync_raw_to_legacy_root(root, raw_dir)
+        _sync_raw_dirs(root, raw_dir)
         if not _processed_exists(root):
             print(f"Building MNIST processed tensors under {root}/processed ...")
             _build_processed_from_raw(root)
@@ -129,6 +129,7 @@ def prepare_mnist_root(root: str, download: bool) -> tuple[str, bool]:
         try:
             _download_raw_mirror(root)
             if _raw_dir_complete(os.path.join(root, "raw")):
+                _sync_raw_dirs(root, os.path.join(root, "raw"))
                 _build_processed_from_raw(root)
                 return root, False
         except Exception as exc:

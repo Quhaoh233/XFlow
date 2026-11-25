@@ -26,9 +26,11 @@ class HeunSolver:
         dt = 1.0 / steps
         trajectory = [x.clone()]
 
+        pred_target = str(model_kwargs.pop("pred_target", "velocity")).lower()
         guidance_scale = model_kwargs.pop("guidance_scale", None)
         cond = model_kwargs.get("cond", None)
         uncond_cond = model_kwargs.pop("uncond_cond", None)
+        model_kwargs.pop("extra", None)
 
         def _v(xt: torch.Tensor, tt: torch.Tensor) -> torch.Tensor:
             if guidance_scale is not None and cond is not None:

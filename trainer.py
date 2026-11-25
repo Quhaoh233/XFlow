@@ -229,6 +229,7 @@ class FMTrainer:
             optimizer=self.optimizer,
             config=self.cfg,
             dataset=self.dataset,
+            conditioner=self.conditioner,
         )
         return save_path
 
@@ -338,6 +339,7 @@ class FMTrainer:
                         optimizer=self.optimizer,
                         config=self.cfg,
                         dataset=self.dataset,
+                        conditioner=self.conditioner,
                     )
                     logger.info("[Training]: best checkpoint saved: %s", best_path)
 

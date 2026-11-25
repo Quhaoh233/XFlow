@@ -12,7 +12,7 @@ def ensure_dir(path: str) -> None:
     os.makedirs(path, exist_ok=True)
 
 
-def save_checkpoint(path: str, batch: int, model, optimizer, config, dataset=None) -> None:
+def save_checkpoint(path: str, batch: int, model, optimizer, config, dataset=None, conditioner=None) -> None:
     """
     Save training state to ``path`` (typically ``*.pth``).
 
@@ -23,6 +23,7 @@ def save_checkpoint(path: str, batch: int, model, optimizer, config, dataset=Non
         optimizer: Optimizer whose ``state_dict`` is saved (for resume).
         config: Usually :class:`config.Config`; stored as ``config.__dict__``.
         dataset: If ``nn.Module`` (e.g. dataset with ``item_emb``), also save its ``state_dict``.
+        conditioner: If ``nn.Module`` (e.g. ``CFGConditioner``), also save its ``state_dict``.
     """
     checkpoint = {
         "batch": int(batch),
@@ -32,10 +33,12 @@ def save_checkpoint(path: str, batch: int, model, optimizer, config, dataset=Non
     }
     if dataset is not None and isinstance(dataset, torch.nn.Module):
         checkpoint["dataset_state_dict"] = dataset.state_dict()
+    if conditioner is not None and isinstance(conditioner, torch.nn.Module):
+        checkpoint["conditioner_state_dict"] = conditioner.state_dict()
     torch.save(checkpoint, path)
 
 
-def load_checkpoint(path: str, model, optimizer=None, dataset=None, map_location='cpu', strict=True):
+def load_checkpoint(path: str, model, optimizer=None, dataset=None, conditioner=None, map_location='cpu', strict=True):
     """
     Restore ``model`` from disk (optionally ``optimizer``).
 
@@ -44,6 +47,7 @@ def load_checkpoint(path: str, model, optimizer=None, dataset=None, map_location
         model: Module to load weights into in place.
         optimizer: If provided and checkpoint has optimizer state, restore it too.
         dataset: If provided and checkpoint has ``dataset_state_dict``, load into this module.
+        conditioner: If provided and checkpoint has ``conditioner_state_dict``, load into this module.
         map_location: Passed to ``torch.load`` (e.g. ``\"cpu\"`` or ``cfg.device``).
         strict: Passed to ``model.load_state_dict``; ``False`` ignores extra or mismatched keys.
 
@@ -62,5 +66,8 @@ def load_checkpoint(path: str, model, optimizer=None, dataset=None, map_location
 
     if dataset is not None and isinstance(dataset, torch.nn.Module) and "dataset_state_dict" in checkpoint:
         dataset.load_state_dict(checkpoint["dataset_state_dict"])
+
+    if conditioner is not None and isinstance(conditioner, torch.nn.Module) and "conditioner_state_dict" in checkpoint:
+        conditioner.load_state_dict(checkpoint["conditioner_state_dict"])
 
     return checkpoint

@@ -23,6 +23,12 @@ def add_common_args(parser: argparse.ArgumentParser):
     parser.add_argument("--dataset", type=str, default=None, help="Dataset registry key (Config.dataset)")
     parser.add_argument("--dataloader", type=str, default=None, help="Dataloader registry key (Config.dataloader)")
     parser.add_argument("--coupling", type=str, default=None, help="Coupling registry key (Config.coupling)")
+    parser.add_argument(
+        "--coupling_alpha",
+        type=float,
+        default=None,
+        help="Signal retention alpha for conditional_gaussian coupling (Config.coupling_alpha)",
+    )
     parser.add_argument("--path", type=str, default=None, help="Path registry key (Config.path)")
     parser.add_argument("--model", type=str, default=None, help="Model registry key (Config.model)")
     parser.add_argument("--loss", type=str, default=None, help="Loss registry key (Config.loss)")
@@ -163,6 +169,7 @@ def args_to_overrides(args):
         "dataset": getattr(args, "dataset", None),
         "dataloader": getattr(args, "dataloader", None),
         "coupling": getattr(args, "coupling", None),
+        "coupling_alpha": getattr(args, "coupling_alpha", None),
         "path": getattr(args, "path", None),
         "model": getattr(args, "model", None),
         "loss": getattr(args, "loss", None),

@@ -53,15 +53,15 @@ def _apply_cli_overrides(cfg, args):
         raise ValueError(f"fid_real_split must be 'train' or 'test', got {split!r}")
 
 
-def _load_ckpt(path: str, model, device: str):
+def _load_ckpt(path: str, model, device: str, conditioner=None):
     try:
-        return load_checkpoint(path, model=model, map_location=device, strict=True)
+        return load_checkpoint(path, model=model, conditioner=conditioner, map_location=device, strict=True)
     except RuntimeError as exc:
         msg = str(exc).lower()
         if "state_dict" not in msg and "loading state_dict" not in msg:
             raise
         print("Warning: strict checkpoint load failed; retrying strict=False.")
-        return load_checkpoint(path, model=model, map_location=device, strict=False)
+        return load_checkpoint(path, model=model, conditioner=conditioner, map_location=device, strict=False)
 
 
 def main():
@@ -75,10 +75,14 @@ def main():
 
     built = build_components(cfg)
     model = built["model"]
-    ckpt = _load_ckpt(args.ckpt, model, cfg.device)
+    conditioner = built["conditioner"]
+    ckpt = _load_ckpt(args.ckpt, model, cfg.device, conditioner=conditioner)
     print(f"Loaded checkpoint batch={ckpt['batch']}")
     if str(getattr(cfg, "conditioner", "none")) != "none":
-        print("Note: conditioner is rebuilt from config; its weights are not in the checkpoint.")
+        if "conditioner_state_dict" in ckpt:
+            print("Loaded conditioner_state_dict from checkpoint.")
+        else:
+            print("Note: conditioner is rebuilt from config; its weights are not in the checkpoint.")
 
     n = int(getattr(cfg, "fid_num_samples", 10000))
     print(

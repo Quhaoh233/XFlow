@@ -100,7 +100,7 @@ def main():
     conditioner = built.get("conditioner", None)
 
     try:
-        checkpoint = load_checkpoint(args.ckpt, model=model, map_location=cfg.device, strict=True)
+        checkpoint = load_checkpoint(args.ckpt, model=model, conditioner=conditioner, map_location=cfg.device, strict=True)
     except RuntimeError as exc:
         msg = str(exc)
         if "state_dict" not in msg:
@@ -108,7 +108,7 @@ def main():
         print(
             "Warning: retrying checkpoint load with strict=False (see evaluate.py / matching conditioner)."
         )
-        checkpoint = load_checkpoint(args.ckpt, model=model, map_location=cfg.device, strict=False)
+        checkpoint = load_checkpoint(args.ckpt, model=model, conditioner=conditioner, map_location=cfg.device, strict=False)
 
     print(f"loaded checkpoint batch={checkpoint['batch']}")
 
