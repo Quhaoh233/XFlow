@@ -10,7 +10,7 @@
 - **数据与骨干**：MNIST (`28×28×1`) + U-Net (`hidden_dim=64`, `unet_depth=2`, `unet_num_res_blocks=2`)
 - **条件注入**：Classifier-Free Guidance (`conditioner=cfg`, `cond_dim=128`, `drop_ratio=0.1`)
 - **优化与早停**：Adam (`lr=1e-3`, `batch_size=128`)，`epochs=200`，`early_stop_patience=100`（按验证 FID 选最佳 checkpoint），`seed=42`
-- **评测口径**：训练后使用最佳权重在 MNIST 官方测试集（`n=10000`, `fid_real_split=test`）上分别评测 **`Euler-30`** 与 **`Heun-30`**；每组自动同时跑 **`w=0.7`**（Appendix E.1.3）与 **`w=1.0`**（Fig. 6a / Table 5b）两个 guidance scale，便于和论文不同表格直接对齐。
+- **评测口径**：训练期验证选优与最终测试集评测（`n=10000`, `fid_real_split=test`）默认均统一使用 **`w=1.0`**（纯条件采样，对齐论文 Fig. 6a MNIST 最优设定与 `config.py` 默认值），分别评测 **`Euler-30`** 与 **`Heun-30`**。（如需额外测其他 `w`，可传 `--guidance-scales "0.7 1.0"`。）
 - **因子取值**：
   - `Coupling`：`independent` (`coupling_alpha=0.0`) vs `conditional_gaussian` (`coupling_alpha=0.01`)
   - `Path`：`linear` vs `triangle`
@@ -24,7 +24,7 @@
 | `01` | [`01_ind_linear_cfm.yaml`](../configs/ablation_cross/01_ind_linear_cfm.yaml) | Independent | Linear | CFM | 3.28 | 2.64 | ✅ 论文已有；已在 RTX 4090 完成环境复现对照（见第 8 节） |
 | `02` | [`02_ind_linear_contrastive.yaml`](../configs/ablation_cross/02_ind_linear_contrastive.yaml) | Independent | Linear | Contrastive | 2.52 | **Run** | ⏳ 缺 `Heun-30`（有旧权重可直接仅评测；否则重训并双测） |
 | `03` | [`03_cond_linear_cfm.yaml`](../configs/ablation_cross/03_cond_linear_cfm.yaml) | Conditional (`0.01`) | Linear | CFM | 2.82 | **Run** | ⏳ 缺 `Heun-30`（有旧权重可直接仅评测；否则重训并双测） |
-| `04` | [`04_cond_linear_contrastive.yaml`](../configs/ablation_cross/04_cond_linear_contrastive.yaml) | Conditional (`0.01`) | Linear | Contrastive | **Run first** | **Run** | 🔄 优先项（AutoDL 正在运行，也可在多卡机同步复跑验证） |
+| `04` | [`04_cond_linear_contrastive.yaml`](../configs/ablation_cross/04_cond_linear_contrastive.yaml) | Conditional (`0.01`) | Linear | Contrastive | **Run first** | **Run** | ✅ 已在 RTX 4090 完成（`w=1.0`: Euler `2.44` / Heun `3.50`，见第 8 节） |
 | `05` | [`05_ind_triangle_cfm.yaml`](../configs/ablation_cross/05_ind_triangle_cfm.yaml) | Independent | Triangle | CFM | 3.99 | **Run** | ⏳ 缺 `Heun-30`（有旧权重可直接仅评测；否则重训并双测） |
 | `06` | [`06_ind_triangle_contrastive.yaml`](../configs/ablation_cross/06_ind_triangle_contrastive.yaml) | Independent | Triangle | Contrastive | **Run** | **Run** | ⏳ **全新交叉组合**（优先补跑） |
 | `07` | [`07_cond_triangle_cfm.yaml`](../configs/ablation_cross/07_cond_triangle_cfm.yaml) | Conditional (`0.01`) | Triangle | CFM | **Run** | **Run** | ⏳ **全新交叉组合**（优先补跑） |
@@ -180,7 +180,7 @@ python train.py --config configs/ablation_cross/06_ind_triangle_contrastive.yaml
 如果手里保留了之前论文 Table 6 对应实验（如 `02` / `03` / `05`）的 `.pth` 权重，**无需重新训练**，直接评测即可（注意：请确认旧权重包含 `conditioner_state_dict`，否则 `CFGConditioner` 会被随机初始化，此时需要用本仓库修复后的代码重训）：
 
 ```bash
-# 同时评测 Euler-30 和 Heun-30（w=0.7 与 w=1.0）
+# 同时评测 Euler-30 和 Heun-30（默认 w=1.0）
 GPU=0 bash scripts/ablation_cross/eval_one.sh 02_ind_linear_contrastive /path/to/checkpoint-best.pth
 
 # 如果只想测 Heun-30
@@ -224,8 +224,10 @@ python scripts/ablation_cross/summarize.py --output-root outputs/ablation_cross
 6. **补齐本地包 `__init__.py`**（如 `datasets/__init__.py`、`models/__init__.py` 等）：防止预装了 HuggingFace `datasets` 等第三方库的服务器环境遮蔽本地 `datasets/` 包导致 `ModuleNotFoundError: No module named 'datasets.catalog'`。
 7. **补齐 `requirements.txt`** 并修正 `.gitignore`。
 
-### 参考基准复现记录（单卡 RTX 4090）
+### 参考基准复现记录（单卡 RTX 4090，MNIST Test `n=10000`）
 - **`01_ind_linear_cfm`**（已完成，best epoch = `174/200`，耗时约 2.6h，显存约 3.2 GB）：
-  - `w = 0.7`：`Euler-30` FID = **3.76**，`Heun-30` FID = **3.69**
-  - `w = 1.0`：`Euler-30` FID = **2.70**，`Heun-30` FID = **2.35**（论文 Fig. 6a `w=1` 参考值：`2.64`）
-- **`04_cond_linear_contrastive`**（AutoDL 正在训练中，验证集收敛明显快于 `01`）。
+  - **`w = 1.0`（主表口径）**：`Euler-30` FID = **`2.70`**，`Heun-30` FID = **`2.35`**（论文 Fig. 6a `w=1` 参考值：`2.64`）
+  - 附加参考：`w = 0.7`（`3.76` / `3.69`），`w = 2.0`（`4.01` / `3.36`，与论文 Fig. 6a `w=2` 的 `4.03` 高度一致）
+- **`04_cond_linear_contrastive`**（已完成，best epoch = `199/200`，耗时约 3.5h，显存约 3.2 GB）：
+  - **`w = 1.0`（主表口径）**：`Euler-30` FID = **`2.44`**，`Heun-30` FID = **`3.50`**
+  - 附加参考：`w = 0.7`（`2.91` / `4.03`），`w = 2.0`（`5.63` / `7.57`）

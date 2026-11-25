@@ -1,5 +1,5 @@
 # Cross-Setting Ablation [04/08]: Conditional (alpha=0.01) + Linear + Contrastive (Run first)
-# Evaluate best checkpoint with both Euler-30 and Heun-30 (w=0.7 and w=1.0).
+# Evaluate best checkpoint with both Euler-30 and Heun-30 (w=1.0).
 
 dataset: mnist
 dataloader: image
@@ -22,7 +22,7 @@ cond_source: label
 num_classes: 10
 cond_dim: 128
 drop_ratio: 0.1
-guidance_scale: 0.7
+guidance_scale: 1.0
 
 optimizer: adam
 lr: 0.001

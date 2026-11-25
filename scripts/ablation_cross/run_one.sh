@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Train one cross-setting ablation experiment and automatically evaluate its best
-# checkpoint with Euler-30 and Heun-30 (w=0.7 and w=1.0).
+# checkpoint with Euler-30 and Heun-30 (default: w=1.0).
 #
 # Usage:
 #   bash scripts/ablation_cross/run_one.sh <exp_id>
@@ -9,7 +9,7 @@
 #   GPU=0                  Pin to a specific GPU via CUDA_VISIBLE_DEVICES
 #   OUTPUT_ROOT=...        Base output directory (default: outputs/ablation_cross)
 #   PYTHON_BIN=python      Python executable to use
-#   GUIDANCE_SCALES="0.7 1.0"
+#   GUIDANCE_SCALES="1.0"  Space-separated CFG guidance scales (default: "1.0")
 #   SMOKE=1                Fast 1-epoch smoke verification
 #   SKIP_DONE=1            Skip if eval_results.json already exists
 #   EXTRA_TRAIN_ARGS="..." Extra CLI args forwarded to train.py

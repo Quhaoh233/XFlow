@@ -109,18 +109,18 @@ python evaluate.py --config configs/config.yaml \
 
 ## Cross-Setting Ablation Study (Paper Table 6 Extended)
 
-A complete **2 × 2 × 2 × 2 factorial ablation** on **MNIST + U-Net** (`30`-step sampling, `seed=42`, `epochs=200`, `early_stop_patience=100`, `CFG cond_dim=128, drop_ratio=0.1`) is organized under `configs/ablation_cross/` and `scripts/ablation_cross/`.
+A complete **2 × 2 × 2 × 2 factorial ablation** on **MNIST + U-Net** (`30`-step sampling, `guidance_scale=1.0`, `seed=42`, `epochs=200`, `early_stop_patience=100`, `CFG cond_dim=128, drop_ratio=0.1`) is organized under `configs/ablation_cross/` and `scripts/ablation_cross/`.
 
 See the detailed Chinese handoff & multi-GPU cluster guide in **[`docs/ABLATION_CROSS.md`](docs/ABLATION_CROSS.md)** (includes intranet/offline MNIST & InceptionV3 setup, `tmux` tips, per-experiment commands, and reference RTX 4090 results).
 
-### Experiment Matrix (8 Models × 2 Samplers)
+### Experiment Matrix (8 Models × 2 Samplers, `w = 1.0`)
 
 | ID | Config (`configs/ablation_cross/`) | Coupling | Path | Loss | Paper Euler-30 | Paper Heun-30 | Status |
 |---|---|---|---|---|---:|---:|---|
-| `01` | `01_ind_linear_cfm.yaml` | Independent | Linear | CFM (`std`) | 3.28 | 2.64 | Baseline reproduced |
+| `01` | `01_ind_linear_cfm.yaml` | Independent | Linear | CFM (`std`) | 3.28 | 2.64 | Done (`2.70 / 2.35`) |
 | `02` | `02_ind_linear_contrastive.yaml` | Independent | Linear | Contrastive (`λ=0.2`) | 2.52 | **Run** | Missing Heun-30 |
 | `03` | `03_cond_linear_cfm.yaml` | Conditional (`α=0.01`) | Linear | CFM (`std`) | 2.82 | **Run** | Missing Heun-30 |
-| `04` | `04_cond_linear_contrastive.yaml` | Conditional (`α=0.01`) | Linear | Contrastive (`λ=0.2`) | **Run first** | **Run** | Running on AutoDL |
+| `04` | `04_cond_linear_contrastive.yaml` | Conditional (`α=0.01`) | Linear | Contrastive (`λ=0.2`) | **Run first** | **Run** | Done (`2.44 / 3.50`) |
 | `05` | `05_ind_triangle_cfm.yaml` | Independent | Triangle | CFM (`std`) | 3.99 | **Run** | Missing Heun-30 |
 | `06` | `06_ind_triangle_contrastive.yaml` | Independent | Triangle | Contrastive (`λ=0.2`) | **Run** | **Run** | New cross-setting |
 | `07` | `07_cond_triangle_cfm.yaml` | Conditional (`α=0.01`) | Triangle | CFM (`std`) | **Run** | **Run** | New cross-setting |
@@ -132,7 +132,7 @@ See the detailed Chinese handoff & multi-GPU cluster guide in **[`docs/ABLATION_
 # 1. Fast 1-minute environment verification (train 10 steps + Euler/Heun FID)
 bash scripts/ablation_cross/run_all.sh --smoke --output-root outputs/smoke_test 06
 
-# 2. Run one experiment (trains + auto-evaluates Euler-30 & Heun-30 at w=0.7 and w=1.0)
+# 2. Run one experiment (trains + auto-evaluates Euler-30 & Heun-30 at w=1.0)
 GPU=0 bash scripts/ablation_cross/run_one.sh 06_ind_triangle_contrastive
 
 # 3. Run the 3 new cross-settings (06, 07, 08) in parallel on 3 GPUs

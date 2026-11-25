@@ -15,7 +15,7 @@
 #   --group <name>             Preset group (ignored if explicit EXP_IDS are passed)
 #   --gpus <list>              Comma-separated GPU IDs, e.g. "0,1,2,3" (runs in parallel)
 #   --output-root <dir>        Base output dir (default: outputs/ablation_cross)
-#   --guidance-scales "<w...>" Space-separated CFG guidance scales (default: "0.7 1.0")
+#   --guidance-scales "<w...>" Space-separated CFG guidance scales (default: "1.0")
 #   --skip-done                Skip experiments that already have eval_results.json
 #   --smoke                    Fast 1-epoch smoke verification
 #   --dry-run                  Print execution plan without running

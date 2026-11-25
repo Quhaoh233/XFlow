@@ -74,26 +74,23 @@ def main() -> None:
                 "loss": loss_name,
                 "paper_euler30": paper_euler,
                 "paper_heun30": paper_heun,
-                "w07_euler30": _fmt(_extract_fid(data, "0.7", "euler")),
-                "w07_heun30": _fmt(_extract_fid(data, "0.7", "heun")),
-                "w10_euler30": _fmt(_extract_fid(data, "1.0", "euler")),
-                "w10_heun30": _fmt(_extract_fid(data, "1.0", "heun")),
+                "euler30_w1": _fmt(_extract_fid(data, "1.0", "euler")),
+                "heun30_w1": _fmt(_extract_fid(data, "1.0", "heun")),
                 "checkpoint": ckpt,
             }
         )
 
     md_lines = [
-        "# Cross-Setting Ablation FID Summary (MNIST U-Net, 30 Steps, Test n=10000)",
+        "# Cross-Setting Ablation FID Summary (MNIST U-Net, 30 Steps, w=1.0, Test n=10000)",
         "",
-        "| ID | Coupling | Path | Loss | Paper Euler-30 | Paper Heun-30 | Euler-30 (w=0.7) | Heun-30 (w=0.7) | Euler-30 (w=1.0) | Heun-30 (w=1.0) | Best Ckpt |",
-        "|---|---|---|---|---:|---:|---:|---:|---:|---:|---|",
+        "| ID | Coupling | Path | Loss | Paper Euler-30 | Paper Heun-30 | Euler-30 (w=1.0) | Heun-30 (w=1.0) | Best Ckpt |",
+        "|---|---|---|---|---:|---:|---:|---:|---|",
     ]
     for r in rows:
         md_lines.append(
             f"| `{r['exp_id']}` | {r['coupling']} | {r['path']} | {r['loss']} "
             f"| {r['paper_euler30']} | {r['paper_heun30']} "
-            f"| {r['w07_euler30']} | {r['w07_heun30']} "
-            f"| {r['w10_euler30']} | {r['w10_heun30']} "
+            f"| {r['euler30_w1']} | {r['heun30_w1']} "
             f"| `{r['checkpoint']}` |"
         )
     md_text = "\n".join(md_lines) + "\n"

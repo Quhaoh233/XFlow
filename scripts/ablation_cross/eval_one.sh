@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Evaluate a trained checkpoint on MNIST test split with Euler-30 and Heun-30
-# across guidance scales (default: w=0.7 and w=1.0).
+# across guidance scales (default: w=1.0).
 #
 # Usage:
 #   bash scripts/ablation_cross/eval_one.sh <exp_id> [ckpt_path]

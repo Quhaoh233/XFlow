@@ -18,7 +18,7 @@ cond_source: label
 num_classes: 10
 cond_dim: 128
 drop_ratio: 0.1
-guidance_scale: 0.7
+guidance_scale: 1.0
 
 optimizer: adam
 lr: 0.001
