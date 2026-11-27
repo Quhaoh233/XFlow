@@ -15,7 +15,7 @@ export NUMEXPR_NUM_THREADS="${NUMEXPR_NUM_THREADS:-8}"
 PYTHON_BIN="${PYTHON_BIN:-python}"
 OUTPUT_ROOT="${OUTPUT_ROOT:-${REPO_ROOT}/outputs/ablation_cross}"
 GUIDANCE_SCALES="${GUIDANCE_SCALES:-1.0}"
-SOLVERS="${SOLVERS:-euler heun}"
+SOLVERS="${SOLVERS:-euler heun euler_maruyama}"
 SAMPLE_STEPS="${SAMPLE_STEPS:-30}"
 FID_NUM_SAMPLES="${FID_NUM_SAMPLES:-10000}"
 
@@ -28,6 +28,13 @@ ALL_CROSS_EXPS=(
     "06_ind_triangle_contrastive"
     "07_cond_triangle_cfm"
     "08_cond_triangle_contrastive"
+    "09_ot_linear_cfm"
+    "10_ot_linear_contrastive"
+    "11_ot_triangle_cfm"
+    "12_ot_triangle_contrastive"
+    "13_ind_linear_sc"
+    "14_ind_triangle_sc"
+    "15_ind_brownian_cfm"
 )
 
 # Resolve short IDs (e.g. "6", "06", "06_ind_triangle_contrastive") to canonical experiment name.
@@ -42,9 +49,16 @@ resolve_exp_name() {
         6|06|06_ind_triangle_contrastive) echo "06_ind_triangle_contrastive" ;;
         7|07|07_cond_triangle_cfm)        echo "07_cond_triangle_cfm" ;;
         8|08|08_cond_triangle_contrastive) echo "08_cond_triangle_contrastive" ;;
+        9|09|09_ot_linear_cfm)            echo "09_ot_linear_cfm" ;;
+        10|10_ot_linear_contrastive)      echo "10_ot_linear_contrastive" ;;
+        11|11_ot_triangle_cfm)            echo "11_ot_triangle_cfm" ;;
+        12|12_ot_triangle_contrastive)    echo "12_ot_triangle_contrastive" ;;
+        13|13_ind_linear_sc)              echo "13_ind_linear_sc" ;;
+        14|14_ind_triangle_sc)            echo "14_ind_triangle_sc" ;;
+        15|15_ind_brownian_cfm)           echo "15_ind_brownian_cfm" ;;
         *)
             echo "ERROR: Unknown experiment ID '${raw}'." >&2
-            echo "Valid IDs: 01..08 or full names (${ALL_CROSS_EXPS[*]})" >&2
+            echo "Valid IDs: 01..15 or full names (${ALL_CROSS_EXPS[*]})" >&2
             return 1
             ;;
     esac

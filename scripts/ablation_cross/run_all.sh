@@ -106,8 +106,20 @@ else
         all)
             RAW_LIST=(01 02 03 04 05 06 07 08)
             ;;
+        ot)
+            RAW_LIST=(09 10 11 12)
+            ;;
+        sc)
+            RAW_LIST=(13 14)
+            ;;
+        brownian)
+            RAW_LIST=(15)
+            ;;
+        extended)
+            RAW_LIST=(09 10 11 12 13 14 15)
+            ;;
         *)
-            echo "ERROR: Unknown --group '${GROUP}'. Choose from: todo, new, missing_heun, all" >&2
+            echo "ERROR: Unknown --group '${GROUP}'. Choose from: todo, new, missing_heun, all, ot, sc, brownian, extended" >&2
             exit 1
             ;;
     esac

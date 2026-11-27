@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Aggregate FID results from all 2x2x2x2 cross-setting ablation runs into
+Aggregate FID results from all cross-setting ablation runs (01..15) into
 Markdown and CSV summary tables.
 
 Usage:
@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import os
 from pathlib import Path
 
 EXPERIMENTS = [
@@ -23,6 +22,13 @@ EXPERIMENTS = [
     ("06_ind_triangle_contrastive", "Independent", "Triangle", "Contrastive", "Run", "Run"),
     ("07_cond_triangle_cfm", "Conditional (0.01)", "Triangle", "CFM", "Run", "Run"),
     ("08_cond_triangle_contrastive", "Conditional (0.01)", "Triangle", "Contrastive", "Run", "Run"),
+    ("09_ot_linear_cfm", "OT (Exact)", "Linear", "CFM", "3.13", "Run"),
+    ("10_ot_linear_contrastive", "OT (Exact)", "Linear", "Contrastive", "Run", "Run"),
+    ("11_ot_triangle_cfm", "OT (Exact)", "Triangle", "CFM", "Run", "Run"),
+    ("12_ot_triangle_contrastive", "OT (Exact)", "Triangle", "Contrastive", "Run", "Run"),
+    ("13_ind_linear_sc", "Independent", "Linear", "SC", "3.55", "Run"),
+    ("14_ind_triangle_sc", "Independent", "Triangle", "SC", "Run", "Run"),
+    ("15_ind_brownian_cfm", "Independent", "Brownian", "CFM", "188.42", "-"),
 ]
 
 
@@ -32,16 +38,17 @@ def _fmt(val: float | None) -> str:
     return f"{val:.2f}"
 
 
-def _extract_fid(data: dict | None, w: str, solver: str) -> float | None:
+def _extract_fid(data: dict | None, w: str, solver: str, steps: int = 30) -> float | None:
     if not data:
         return None
     w_dict = data.get("results", {}).get(f"w={w}", {})
-    # Prefer 30-step entry; fall back to any matching solver key (e.g. smoke steps=5)
-    if f"{solver}_30" in w_dict and w_dict[f"{solver}_30"].get("fid") is not None:
-        return float(w_dict[f"{solver}_30"]["fid"])
-    for entry in w_dict.values():
-        if isinstance(entry, dict) and entry.get("solver") == solver and entry.get("fid") is not None:
-            return float(entry["fid"])
+    key = f"{solver}_{steps}"
+    if key in w_dict and w_dict[key].get("fid") is not None:
+        return float(w_dict[key]["fid"])
+    if steps == 30:
+        for entry in w_dict.values():
+            if isinstance(entry, dict) and entry.get("solver") == solver and entry.get("steps") == 30 and entry.get("fid") is not None:
+                return float(entry["fid"])
     return None
 
 
@@ -74,23 +81,26 @@ def main() -> None:
                 "loss": loss_name,
                 "paper_euler30": paper_euler,
                 "paper_heun30": paper_heun,
-                "euler30_w1": _fmt(_extract_fid(data, "1.0", "euler")),
-                "heun30_w1": _fmt(_extract_fid(data, "1.0", "heun")),
+                "euler30_w1": _fmt(_extract_fid(data, "1.0", "euler", 30)),
+                "heun30_w1": _fmt(_extract_fid(data, "1.0", "heun", 30)),
+                "euler_em30_w1": _fmt(_extract_fid(data, "1.0", "euler_maruyama", 30)),
+                "euler1000_w1": _fmt(_extract_fid(data, "1.0", "euler", 1000)),
+                "euler_em1000_w1": _fmt(_extract_fid(data, "1.0", "euler_maruyama", 1000)),
                 "checkpoint": ckpt,
             }
         )
 
     md_lines = [
-        "# Cross-Setting Ablation FID Summary (MNIST U-Net, 30 Steps, w=1.0, Test n=10000)",
+        "# Cross-Setting Ablation FID Summary (MNIST U-Net, w=1.0, Test n=10000)",
         "",
-        "| ID | Coupling | Path | Loss | Paper Euler-30 | Paper Heun-30 | Euler-30 (w=1.0) | Heun-30 (w=1.0) | Best Ckpt |",
-        "|---|---|---|---|---:|---:|---:|---:|---|",
+        "| ID | Coupling | Path | Loss | Euler-30 | Heun-30 | Euler*-30 | Euler-1000 | Euler*-1000 | Best Ckpt |",
+        "|---|---|---|---|---:|---:|---:|---:|---:|---|",
     ]
     for r in rows:
         md_lines.append(
             f"| `{r['exp_id']}` | {r['coupling']} | {r['path']} | {r['loss']} "
-            f"| {r['paper_euler30']} | {r['paper_heun30']} "
-            f"| {r['euler30_w1']} | {r['heun30_w1']} "
+            f"| {r['euler30_w1']} | {r['heun30_w1']} | {r['euler_em30_w1']} "
+            f"| {r['euler1000_w1']} | {r['euler_em1000_w1']} "
             f"| `{r['checkpoint']}` |"
         )
     md_text = "\n".join(md_lines) + "\n"

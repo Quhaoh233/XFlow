@@ -92,9 +92,11 @@ class EulerMaruyamaSolver:
             sigma_at_t = sigma_fn
             sigma_prime_at_t = sigma_prime_fn_kw if sigma_prime_fn_kw is not None else sigma_prime_fn
 
+        pred_target = str(model_kwargs.pop("pred_target", "velocity")).lower()
         guidance_scale = model_kwargs.pop("guidance_scale", None)
         cond = model_kwargs.get("cond", None)
         uncond_cond = model_kwargs.pop("uncond_cond", None)
+        model_kwargs.pop("extra", None)
 
         def _v(xt: torch.Tensor, tt: torch.Tensor) -> torch.Tensor:
             if guidance_scale is not None and cond is not None:

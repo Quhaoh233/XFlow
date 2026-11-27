@@ -59,11 +59,12 @@ echo "  CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-<default>}"
 echo "=================================================================="
 
 {
+    echo ""
     echo "=== ${EXP_NAME} ($(date)) ==="
     echo "Config: ${CONFIG_PATH}"
     echo "Checkpoint: ${CKPT_PATH}"
     echo "Steps: ${EVAL_STEPS}, NumSamples: ${EVAL_NUM_SAMPLES}, Split: test"
-} > "${SUMMARY_TXT}"
+} >> "${SUMMARY_TXT}"
 
 for W in ${GUIDANCE_SCALES}; do
     for SOLVER in ${SOLVERS}; do

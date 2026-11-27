@@ -1,0 +1,63 @@
+# Cross-Setting Ablation [09/15]: OT (Exact Batch OT) + Linear + CFM (w=1.0)
+# Evaluate best checkpoint with Euler-30, Heun-30, and Euler*-30 (w=1.0).
+
+dataset: mnist
+dataloader: image
+model: unet
+unet_depth: 2
+unet_num_res_blocks: 2
+hidden_dim: 64
+data_dim: 784
+
+coupling: batch_exact_ot
+coupling_alpha: 0.0
+path: linear
+loss: std
+solver: euler
+
+conditioner: cfg
+cond_source: label
+num_classes: 10
+cond_dim: 128
+drop_ratio: 0.1
+guidance_scale: 1.0
+
+optimizer: adam
+lr: 0.001
+batch_size: 128
+epochs: 200
+seed: 42
+device: auto
+
+mnist_root: data/mnist
+mnist_train: true
+mnist_download: true
+
+image_num_workers: 0
+image_pin_memory: true
+image_drop_last: true
+
+metrics:
+  - fid
+best_metric_key: fid
+best_metric_mode: min
+early_stop_patience: 100
+early_stop_min_delta: 0.0
+
+fid_num_samples_train: 2000
+fid_num_samples: 10000
+fid_batch_size: 50
+fid_real_split: test
+
+log_every: 100
+val_every: 1
+val_every_steps: null
+save_every: 1
+save_every_steps: null
+save_best: true
+
+sample_batch_size: 128
+sample_steps: 30
+progress_bar: false
+
+output_dir: outputs/ablation_cross/09_ot_linear_cfm

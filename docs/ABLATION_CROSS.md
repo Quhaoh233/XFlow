@@ -17,18 +17,25 @@
   - `Loss`：`std` (CFM) vs `contrastive` (`contrastive_lambda=0.2`, `contrastive_neg_mode=diff_class`)
   - `Sampler`：`euler` (30 steps) vs `heun` (30 steps)
 
-### 完整 8 组交叉设定矩阵
+### 完整交叉设定矩阵（01–15，统一 `w = 1.0`）
 
-| ID | 配置文件 | Coupling | Path | Loss | 论文 Euler-30 | 论文 Heun-30 | 需补内容 / 当前状态 |
+| ID | 配置文件 | Coupling | Path | Loss | Euler-30 | Heun-30 | Euler*-30 / 备注 |
 |---|---|---|---|---|---:|---:|---|
-| `01` | [`01_ind_linear_cfm.yaml`](../configs/ablation_cross/01_ind_linear_cfm.yaml) | Independent | Linear | CFM | 3.28 | 2.64 | ✅ 论文已有；已在 RTX 4090 完成环境复现对照（见第 8 节） |
-| `02` | [`02_ind_linear_contrastive.yaml`](../configs/ablation_cross/02_ind_linear_contrastive.yaml) | Independent | Linear | Contrastive | 2.52 | **Run** | ⏳ 缺 `Heun-30`（有旧权重可直接仅评测；否则重训并双测） |
-| `03` | [`03_cond_linear_cfm.yaml`](../configs/ablation_cross/03_cond_linear_cfm.yaml) | Conditional (`0.01`) | Linear | CFM | 2.82 | **Run** | ⏳ 缺 `Heun-30`（有旧权重可直接仅评测；否则重训并双测） |
-| `04` | [`04_cond_linear_contrastive.yaml`](../configs/ablation_cross/04_cond_linear_contrastive.yaml) | Conditional (`0.01`) | Linear | Contrastive | **Run first** | **Run** | ✅ 已在 RTX 4090 完成（`w=1.0`: Euler `2.44` / Heun `3.50`，见第 8 节） |
-| `05` | [`05_ind_triangle_cfm.yaml`](../configs/ablation_cross/05_ind_triangle_cfm.yaml) | Independent | Triangle | CFM | 3.99 | **Run** | ⏳ 缺 `Heun-30`（有旧权重可直接仅评测；否则重训并双测） |
-| `06` | [`06_ind_triangle_contrastive.yaml`](../configs/ablation_cross/06_ind_triangle_contrastive.yaml) | Independent | Triangle | Contrastive | **Run** | **Run** | ⏳ **全新交叉组合**（优先补跑） |
-| `07` | [`07_cond_triangle_cfm.yaml`](../configs/ablation_cross/07_cond_triangle_cfm.yaml) | Conditional (`0.01`) | Triangle | CFM | **Run** | **Run** | ⏳ **全新交叉组合**（优先补跑） |
-| `08` | [`08_cond_triangle_contrastive.yaml`](../configs/ablation_cross/08_cond_triangle_contrastive.yaml) | Conditional (`0.01`) | Triangle | Contrastive | **Run** | **Run** | ⏳ **全新交叉组合**（优先补跑） |
+| `01` | [`01_ind_linear_cfm.yaml`](../configs/ablation_cross/01_ind_linear_cfm.yaml) | Independent | Linear | CFM | 2.70 | 2.35 | 补测 `Euler*-30` 中 |
+| `02` | [`02_ind_linear_contrastive.yaml`](../configs/ablation_cross/02_ind_linear_contrastive.yaml) | Independent | Linear | Contrastive | 2.50 | 3.60 | 补测 `Euler*-30` 中 |
+| `03` | [`03_cond_linear_cfm.yaml`](../configs/ablation_cross/03_cond_linear_cfm.yaml) | Conditional (`0.01`) | Linear | CFM | 2.51 | 2.40 | 补测 `Euler*-30` 中 |
+| `04` | [`04_cond_linear_contrastive.yaml`](../configs/ablation_cross/04_cond_linear_contrastive.yaml) | Conditional (`0.01`) | Linear | Contrastive | 2.44 | 3.50 | 补测 `Euler*-30` 中 |
+| `05` | [`05_ind_triangle_cfm.yaml`](../configs/ablation_cross/05_ind_triangle_cfm.yaml) | Independent | Triangle | CFM | 2.53 | 2.52 | 补测 `Euler*-30` 中 |
+| `06` | [`06_ind_triangle_contrastive.yaml`](../configs/ablation_cross/06_ind_triangle_contrastive.yaml) | Independent | Triangle | Contrastive | **2.33** | **2.21** | 补测 `Euler*-30` 中 |
+| `07` | [`07_cond_triangle_cfm.yaml`](../configs/ablation_cross/07_cond_triangle_cfm.yaml) | Conditional (`0.01`) | Triangle | CFM | 2.71 | 2.59 | 补测 `Euler*-30` 中 |
+| `08` | [`08_cond_triangle_contrastive.yaml`](../configs/ablation_cross/08_cond_triangle_contrastive.yaml) | Conditional (`0.01`) | Triangle | Contrastive | 2.48 | 2.34 | 补测 `Euler*-30` 中 |
+| `09` | [`09_ot_linear_cfm.yaml`](../configs/ablation_cross/09_ot_linear_cfm.yaml) | OT (`batch_exact_ot`) | Linear | CFM | Run | Run | P0 扩展（含 `Euler*-30`） |
+| `10` | [`10_ot_linear_contrastive.yaml`](../configs/ablation_cross/10_ot_linear_contrastive.yaml) | OT (`batch_exact_ot`) | Linear | Contrastive | Run | Run | P0 扩展（含 `Euler*-30`） |
+| `11` | [`11_ot_triangle_cfm.yaml`](../configs/ablation_cross/11_ot_triangle_cfm.yaml) | OT (`batch_exact_ot`) | Triangle | CFM | Run | Run | P0 扩展（含 `Euler*-30`） |
+| `12` | [`12_ot_triangle_contrastive.yaml`](../configs/ablation_cross/12_ot_triangle_contrastive.yaml) | OT (`batch_exact_ot`) | Triangle | Contrastive | Run | Run | P0 扩展（含 `Euler*-30`） |
+| `13` | [`13_ind_linear_sc.yaml`](../configs/ablation_cross/13_ind_linear_sc.yaml) | Independent | Linear | SC (`incorporating_score`) | Run | Run | P1 扩展（含 `Euler*-30`） |
+| `14` | [`14_ind_triangle_sc.yaml`](../configs/ablation_cross/14_ind_triangle_sc.yaml) | Independent | Triangle | SC (`incorporating_score`) | Run | Run | P1 扩展（含 `Euler*-30`） |
+| `15` | [`15_ind_brownian_cfm.yaml`](../configs/ablation_cross/15_ind_brownian_cfm.yaml) | Independent | Brownian | CFM | Run | Run | 另加 `Euler-1000` / `Euler*-1000` |
 
 > 建议：若希望整张 2 × 2 × 2 × 2 表格在同一代码版本、同一环境与统一 `w` 口径下完全可比，推荐直接用 `--group todo` 补完剩余 6 组（或 `--group all` 在多卡机上一次跑全 8 组，4 卡约 5–6 小时、8 卡约 2.5–3 小时）。
 
@@ -223,6 +230,8 @@ python scripts/ablation_cross/summarize.py --output-root outputs/ablation_cross
 5. **修复新版 `torchvision` MNIST 目录兼容**：修改 `datasets/mnist.py`，同步 raw 文件至 `raw/` 与 `MNIST/raw/`。
 6. **补齐本地包 `__init__.py`**（如 `datasets/__init__.py`、`models/__init__.py` 等）：防止预装了 HuggingFace `datasets` 等第三方库的服务器环境遮蔽本地 `datasets/` 包导致 `ModuleNotFoundError: No module named 'datasets.catalog'`。
 7. **补齐 `requirements.txt`** 并修正 `.gitignore`。
+8. **修复 `BatchExactOTCoupling` 条件标签错位 Bug**：修改 `couplings/batch_ot.py`，保持 `x1` 原序不动、改为重排 `x0`，确保 CFG 类别标签 `label` 与目标图像 `x1` 严格对齐。
+9. **修复 `EulerMaruyamaSolver` 参数兼容性**：修改 `solvers/euler maruyama.py`，`pop` 掉 `pred_target` 与 `extra`，避免 `evaluate.py --solver euler_maruyama` 报 `TypeError`。
 
 ### 参考基准复现记录（单卡 RTX 4090，MNIST Test `n=10000`）
 - **`01_ind_linear_cfm`**（已完成，best epoch = `174/200`，耗时约 2.6h，显存约 3.2 GB）：

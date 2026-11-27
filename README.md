@@ -40,7 +40,7 @@ FM_FRAMEWORK/
 ├── configs/
 │   ├── config.yaml                      # default experiment config
 │   ├── ablation_mnist_unet.yaml         # Table 6 MNIST U-Net base config
-│   └── ablation_cross/                  # 8 YAML configs for 2x2x2x2 cross-setting ablations
+│   └── ablation_cross/                  # 15 YAML configs for Table 6 extended ablations
 ├── scripts/ablation_cross/              # single / multi-GPU runners & FID table summarizer
 ├── docs/ABLATION_CROSS.md               # detailed cross-setting ablation guide (CN)
 ├── conditioners/  couplings/  paths/  loss/  solvers/
@@ -113,18 +113,25 @@ A complete **2 × 2 × 2 × 2 factorial ablation** on **MNIST + U-Net** (`30`-st
 
 See the detailed Chinese handoff & multi-GPU cluster guide in **[`docs/ABLATION_CROSS.md`](docs/ABLATION_CROSS.md)** (includes intranet/offline MNIST & InceptionV3 setup, `tmux` tips, per-experiment commands, and reference RTX 4090 results).
 
-### Experiment Matrix (8 Models × 2 Samplers, `w = 1.0`)
+### Experiment Matrix (Table 6 Extended, `w = 1.0`)
 
-| ID | Config (`configs/ablation_cross/`) | Coupling | Path | Loss | Paper Euler-30 | Paper Heun-30 | Status |
-|---|---|---|---|---|---:|---:|---|
-| `01` | `01_ind_linear_cfm.yaml` | Independent | Linear | CFM (`std`) | 3.28 | 2.64 | Done (`2.70 / 2.35`) |
-| `02` | `02_ind_linear_contrastive.yaml` | Independent | Linear | Contrastive (`λ=0.2`) | 2.52 | **Run** | Missing Heun-30 |
-| `03` | `03_cond_linear_cfm.yaml` | Conditional (`α=0.01`) | Linear | CFM (`std`) | 2.82 | **Run** | Missing Heun-30 |
-| `04` | `04_cond_linear_contrastive.yaml` | Conditional (`α=0.01`) | Linear | Contrastive (`λ=0.2`) | **Run first** | **Run** | Done (`2.44 / 3.50`) |
-| `05` | `05_ind_triangle_cfm.yaml` | Independent | Triangle | CFM (`std`) | 3.99 | **Run** | Missing Heun-30 |
-| `06` | `06_ind_triangle_contrastive.yaml` | Independent | Triangle | Contrastive (`λ=0.2`) | **Run** | **Run** | New cross-setting |
-| `07` | `07_cond_triangle_cfm.yaml` | Conditional (`α=0.01`) | Triangle | CFM (`std`) | **Run** | **Run** | New cross-setting |
-| `08` | `08_cond_triangle_contrastive.yaml` | Conditional (`α=0.01`) | Triangle | Contrastive (`λ=0.2`) | **Run** | **Run** | New cross-setting |
+| ID | Config (`configs/ablation_cross/`) | Coupling | Path | Loss | Euler-30 | Heun-30 | Euler*-30 |
+|---|---|---|---|---|---:|---:|---:|
+| `01` | `01_ind_linear_cfm.yaml` | Independent | Linear | CFM (`std`) | 2.70 | 2.35 | Pending |
+| `02` | `02_ind_linear_contrastive.yaml` | Independent | Linear | Contrastive (`λ=0.2`) | 2.50 | 3.60 | Pending |
+| `03` | `03_cond_linear_cfm.yaml` | Conditional (`α=0.01`) | Linear | CFM (`std`) | 2.51 | 2.40 | Pending |
+| `04` | `04_cond_linear_contrastive.yaml` | Conditional (`α=0.01`) | Linear | Contrastive (`λ=0.2`) | 2.44 | 3.50 | Pending |
+| `05` | `05_ind_triangle_cfm.yaml` | Independent | Triangle | CFM (`std`) | 2.53 | 2.52 | Pending |
+| `06` | `06_ind_triangle_contrastive.yaml` | Independent | Triangle | Contrastive (`λ=0.2`) | **2.33** | **2.21** | Pending |
+| `07` | `07_cond_triangle_cfm.yaml` | Conditional (`α=0.01`) | Triangle | CFM (`std`) | 2.71 | 2.59 | Pending |
+| `08` | `08_cond_triangle_contrastive.yaml` | Conditional (`α=0.01`) | Triangle | Contrastive (`λ=0.2`) | 2.48 | 2.34 | Pending |
+| `09` | `09_ot_linear_cfm.yaml` | OT (`batch_exact_ot`) | Linear | CFM (`std`) | Run | Run | Run |
+| `10` | `10_ot_linear_contrastive.yaml` | OT (`batch_exact_ot`) | Linear | Contrastive (`λ=0.2`) | Run | Run | Run |
+| `11` | `11_ot_triangle_cfm.yaml` | OT (`batch_exact_ot`) | Triangle | CFM (`std`) | Run | Run | Run |
+| `12` | `12_ot_triangle_contrastive.yaml` | OT (`batch_exact_ot`) | Triangle | Contrastive (`λ=0.2`) | Run | Run | Run |
+| `13` | `13_ind_linear_sc.yaml` | Independent | Linear | SC (`incorporating_score`) | Run | Run | Run |
+| `14` | `14_ind_triangle_sc.yaml` | Independent | Triangle | SC (`incorporating_score`) | Run | Run | Run |
+| `15` | `15_ind_brownian_cfm.yaml` | Independent | Brownian | CFM (`std`) | Run (+1000) | Run | Run (+1000) |
 
 ### Quick Commands
 

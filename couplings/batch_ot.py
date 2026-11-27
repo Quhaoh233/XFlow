@@ -168,9 +168,12 @@ class BatchExactOTCoupling(BaseBatchOTCoupling):
         n = x1.shape[0]
         row_ind = torch.arange(n, device=x1.device, dtype=torch.long)
 
-        x0 = x0_raw.index_select(0, row_ind)
-        x1_matched = x1.index_select(0, col_ind)
-        out = {"x0": x0, "x1": x1_matched}
+        # Permute x0 to match x1's original order so auxiliary batch fields
+        # (such as class `label` for CFG conditioning) remain aligned with `x1`.
+        row_for_col = torch.empty_like(row_ind)
+        row_for_col[col_ind] = row_ind
+        x0_matched = x0_raw.index_select(0, row_for_col)
+        out = {"x0": x0_matched, "x1": x1}
         self.validate_output(out, x1)
         return out
 
