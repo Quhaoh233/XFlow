@@ -17,25 +17,25 @@
   - `Loss`：`std` (CFM) vs `contrastive` (`contrastive_lambda=0.2`, `contrastive_neg_mode=diff_class`)
   - `Sampler`：`euler` (30 steps) vs `heun` (30 steps)
 
-### 完整交叉设定矩阵（01–15，统一 `w = 1.0`）
+### 完整交叉设定矩阵（01–15，统一 `w = 1.0`，`Euler*` 为 `sigma = 0.01`，Test `n = 10,000`）
 
-| ID | 配置文件 | Coupling | Path | Loss | Euler-30 | Heun-30 | Euler*-30 / 备注 |
-|---|---|---|---|---|---:|---:|---|
-| `01` | [`01_ind_linear_cfm.yaml`](../configs/ablation_cross/01_ind_linear_cfm.yaml) | Independent | Linear | CFM | 2.70 | 2.35 | 补测 `Euler*-30` 中 |
-| `02` | [`02_ind_linear_contrastive.yaml`](../configs/ablation_cross/02_ind_linear_contrastive.yaml) | Independent | Linear | Contrastive | 2.50 | 3.60 | 补测 `Euler*-30` 中 |
-| `03` | [`03_cond_linear_cfm.yaml`](../configs/ablation_cross/03_cond_linear_cfm.yaml) | Conditional (`0.01`) | Linear | CFM | 2.51 | 2.40 | 补测 `Euler*-30` 中 |
-| `04` | [`04_cond_linear_contrastive.yaml`](../configs/ablation_cross/04_cond_linear_contrastive.yaml) | Conditional (`0.01`) | Linear | Contrastive | 2.44 | 3.50 | 补测 `Euler*-30` 中 |
-| `05` | [`05_ind_triangle_cfm.yaml`](../configs/ablation_cross/05_ind_triangle_cfm.yaml) | Independent | Triangle | CFM | 2.53 | 2.52 | 补测 `Euler*-30` 中 |
-| `06` | [`06_ind_triangle_contrastive.yaml`](../configs/ablation_cross/06_ind_triangle_contrastive.yaml) | Independent | Triangle | Contrastive | **2.33** | **2.21** | 补测 `Euler*-30` 中 |
-| `07` | [`07_cond_triangle_cfm.yaml`](../configs/ablation_cross/07_cond_triangle_cfm.yaml) | Conditional (`0.01`) | Triangle | CFM | 2.71 | 2.59 | 补测 `Euler*-30` 中 |
-| `08` | [`08_cond_triangle_contrastive.yaml`](../configs/ablation_cross/08_cond_triangle_contrastive.yaml) | Conditional (`0.01`) | Triangle | Contrastive | 2.48 | 2.34 | 补测 `Euler*-30` 中 |
-| `09` | [`09_ot_linear_cfm.yaml`](../configs/ablation_cross/09_ot_linear_cfm.yaml) | OT (`batch_exact_ot`) | Linear | CFM | Run | Run | P0 扩展（含 `Euler*-30`） |
-| `10` | [`10_ot_linear_contrastive.yaml`](../configs/ablation_cross/10_ot_linear_contrastive.yaml) | OT (`batch_exact_ot`) | Linear | Contrastive | Run | Run | P0 扩展（含 `Euler*-30`） |
-| `11` | [`11_ot_triangle_cfm.yaml`](../configs/ablation_cross/11_ot_triangle_cfm.yaml) | OT (`batch_exact_ot`) | Triangle | CFM | Run | Run | P0 扩展（含 `Euler*-30`） |
-| `12` | [`12_ot_triangle_contrastive.yaml`](../configs/ablation_cross/12_ot_triangle_contrastive.yaml) | OT (`batch_exact_ot`) | Triangle | Contrastive | Run | Run | P0 扩展（含 `Euler*-30`） |
-| `13` | [`13_ind_linear_sc.yaml`](../configs/ablation_cross/13_ind_linear_sc.yaml) | Independent | Linear | SC (`incorporating_score`) | Run | Run | P1 扩展（含 `Euler*-30`） |
-| `14` | [`14_ind_triangle_sc.yaml`](../configs/ablation_cross/14_ind_triangle_sc.yaml) | Independent | Triangle | SC (`incorporating_score`) | Run | Run | P1 扩展（含 `Euler*-30`） |
-| `15` | [`15_ind_brownian_cfm.yaml`](../configs/ablation_cross/15_ind_brownian_cfm.yaml) | Independent | Brownian | CFM | Run | Run | 另加 `Euler-1000` / `Euler*-1000` |
+| ID | 配置文件 | Coupling | Path | Loss | Euler-30 | Heun-30 | Euler*-30 (`σ=0.01`) |
+|---|---|---|---|---|---:|---:|---:|
+| `01` | [`01_ind_linear_cfm.yaml`](../configs/ablation_cross/01_ind_linear_cfm.yaml) | Independent | Linear | CFM | 2.70 | 2.35 | 4.54 |
+| `02` | [`02_ind_linear_contrastive.yaml`](../configs/ablation_cross/02_ind_linear_contrastive.yaml) | Independent | Linear | Contrastive | 2.50 | 3.60 | 3.26 |
+| `03` | [`03_cond_linear_cfm.yaml`](../configs/ablation_cross/03_cond_linear_cfm.yaml) | Conditional (`0.01`) | Linear | CFM | 2.51 | 2.40 | 3.45 |
+| `04` | [`04_cond_linear_contrastive.yaml`](../configs/ablation_cross/04_cond_linear_contrastive.yaml) | Conditional (`0.01`) | Linear | Contrastive | 2.44 | 3.50 | 3.11 |
+| `05` | [`05_ind_triangle_cfm.yaml`](../configs/ablation_cross/05_ind_triangle_cfm.yaml) | Independent | Triangle | CFM | 2.53 | 2.52 | **3.09** |
+| `06` | [`06_ind_triangle_contrastive.yaml`](../configs/ablation_cross/06_ind_triangle_contrastive.yaml) | Independent | Triangle | Contrastive | **2.33** | **2.21** | 3.33 |
+| `07` | [`07_cond_triangle_cfm.yaml`](../configs/ablation_cross/07_cond_triangle_cfm.yaml) | Conditional (`0.01`) | Triangle | CFM | 2.71 | 2.59 | 3.84 |
+| `08` | [`08_cond_triangle_contrastive.yaml`](../configs/ablation_cross/08_cond_triangle_contrastive.yaml) | Conditional (`0.01`) | Triangle | Contrastive | 2.48 | 2.34 | 3.87 |
+| `09` | [`09_ot_linear_cfm.yaml`](../configs/ablation_cross/09_ot_linear_cfm.yaml) | OT (`batch_exact_ot`) | Linear | CFM | 4.18 | 3.88 | 4.91 |
+| `10` | [`10_ot_linear_contrastive.yaml`](../configs/ablation_cross/10_ot_linear_contrastive.yaml) | OT (`batch_exact_ot`) | Linear | Contrastive | 3.44 | 3.78 | 4.24 |
+| `11` | [`11_ot_triangle_cfm.yaml`](../configs/ablation_cross/11_ot_triangle_cfm.yaml) | OT (`batch_exact_ot`) | Triangle | CFM | 4.30 | 4.28 | 4.88 |
+| `12` | [`12_ot_triangle_contrastive.yaml`](../configs/ablation_cross/12_ot_triangle_contrastive.yaml) | OT (`batch_exact_ot`) | Triangle | Contrastive | 3.40 | 3.20 | 4.14 |
+| `13` | [`13_ind_linear_sc.yaml`](../configs/ablation_cross/13_ind_linear_sc.yaml) | Independent | Linear | SC (`incorporating_score`) | 3.05 | 2.57 | 3.72 |
+| `14` | [`14_ind_triangle_sc.yaml`](../configs/ablation_cross/14_ind_triangle_sc.yaml) | Independent | Triangle | SC (`incorporating_score`) | 2.49 | 2.35 | 3.73 |
+| `15` | [`15_ind_brownian_cfm.yaml`](../configs/ablation_cross/15_ind_brownian_cfm.yaml) | Independent | Brownian | CFM | 193.18 (`1000`: 173.84) | 188.66 | 193.04 (`1000`: 198.73) |
 
 > 建议：若希望整张 2 × 2 × 2 × 2 表格在同一代码版本、同一环境与统一 `w` 口径下完全可比，推荐直接用 `--group todo` 补完剩余 6 组（或 `--group all` 在多卡机上一次跑全 8 组，4 卡约 5–6 小时、8 卡约 2.5–3 小时）。
 

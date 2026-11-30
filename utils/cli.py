@@ -46,6 +46,33 @@ def add_common_args(parser: argparse.ArgumentParser):
         help="Negative sample pairing for loss=contrastive (Config.contrastive_neg_mode)",
     )
     parser.add_argument("--solver", type=str, default=None, help="Solver registry key (Config.solver)")
+    parser.add_argument(
+        "--sde_sigma",
+        type=float,
+        default=None,
+        help="Diffusion sigma (const) or scale factor c (bridge) for solver=euler_maruyama (Config.sde_sigma)",
+    )
+    parser.add_argument(
+        "--sde_sigma_mode",
+        type=str,
+        default=None,
+        choices=("const", "bridge"),
+        help="Diffusion schedule for solver=euler_maruyama: 'const' or 'bridge' (Config.sde_sigma_mode)",
+    )
+    parser.add_argument(
+        "--sde_score_drift",
+        type=int,
+        default=None,
+        choices=(0, 1),
+        help="Enable Fokker-Planck score drift +0.5*sigma^2*s_theta for euler_maruyama: 1=yes, 0=no (Config.sde_score_drift)",
+    )
+    parser.add_argument(
+        "--sde_denoise_last_step",
+        type=int,
+        default=None,
+        choices=(0, 1),
+        help="Skip adding noise on the final step of euler_maruyama: 1=yes, 0=no (Config.sde_denoise_last_step)",
+    )
     parser.add_argument("--conditioner", type=str, default=None, help="Conditioner registry key (Config.conditioner)")
     # --- conditional --------------------------------------------------------
     parser.add_argument("--cond_source", type=str, default=None, help="Raw condition key in batch (Config.cond_source)")
@@ -176,6 +203,16 @@ def args_to_overrides(args):
         "contrastive_lambda": getattr(args, "contrastive_lambda", None),
         "contrastive_neg_mode": getattr(args, "contrastive_neg_mode", None),
         "solver": getattr(args, "solver", None),
+        "sde_sigma": getattr(args, "sde_sigma", None),
+        "sde_sigma_mode": getattr(args, "sde_sigma_mode", None),
+        "sde_score_drift": (
+            None if getattr(args, "sde_score_drift", None) is None else bool(int(getattr(args, "sde_score_drift")))
+        ),
+        "sde_denoise_last_step": (
+            None
+            if getattr(args, "sde_denoise_last_step", None) is None
+            else bool(int(getattr(args, "sde_denoise_last_step")))
+        ),
         "conditioner": getattr(args, "conditioner", None),
         "cond_source": getattr(args, "cond_source", None),
         "num_classes": getattr(args, "num_classes", None),

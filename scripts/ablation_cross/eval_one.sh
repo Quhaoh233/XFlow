@@ -68,7 +68,24 @@ echo "=================================================================="
 
 for W in ${GUIDANCE_SCALES}; do
     for SOLVER in ${SOLVERS}; do
-        echo "[$(date)] Evaluating ${EXP_NAME} | solver=${SOLVER}-${EVAL_STEPS} | w=${W} | n=${EVAL_NUM_SAMPLES}"
+        EXTRA_EVAL_ARGS=()
+        SIGMA_TAG=""
+        if [[ "${SOLVER}" == "euler_maruyama" ]]; then
+            if [[ -n "${SDE_SIGMA:-}" ]]; then
+                EXTRA_EVAL_ARGS+=(--sde_sigma "${SDE_SIGMA}")
+            fi
+            if [[ -n "${SDE_SIGMA_MODE:-}" ]]; then
+                EXTRA_EVAL_ARGS+=(--sde_sigma_mode "${SDE_SIGMA_MODE}")
+            fi
+            if [[ -n "${SDE_SCORE_DRIFT:-}" ]]; then
+                EXTRA_EVAL_ARGS+=(--sde_score_drift "${SDE_SCORE_DRIFT}")
+            fi
+            if [[ -n "${SDE_DENOISE_LAST_STEP:-}" ]]; then
+                EXTRA_EVAL_ARGS+=(--sde_denoise_last_step "${SDE_DENOISE_LAST_STEP}")
+            fi
+            SIGMA_TAG=" | sigma=${SDE_SIGMA:-default} mode=${SDE_SIGMA_MODE:-const} score_drift=${SDE_SCORE_DRIFT:-0} denoise_last=${SDE_DENOISE_LAST_STEP:-1}"
+        fi
+        echo "[$(date)] Evaluating ${EXP_NAME} | solver=${SOLVER}-${EVAL_STEPS} | w=${W}${SIGMA_TAG} | n=${EVAL_NUM_SAMPLES}"
         EVAL_OUT="$("${PYTHON_BIN}" -u evaluate.py \
             --config "${CONFIG_PATH}" \
             --solver "${SOLVER}" \
@@ -76,20 +93,35 @@ for W in ${GUIDANCE_SCALES}; do
             --guidance_scale "${W}" \
             --fid_num_samples "${EVAL_NUM_SAMPLES}" \
             --fid_real_split test \
-            --ckpt "${CKPT_PATH}")"
+            --ckpt "${CKPT_PATH}" \
+            ${EXTRA_EVAL_ARGS[@]+"${EXTRA_EVAL_ARGS[@]}"})"
         echo "${EVAL_OUT}"
 
         RES_LINE="$(echo "${EVAL_OUT}" | grep "^Results:" || true)"
-        echo "  ${SOLVER}-${EVAL_STEPS} (w=${W}): ${RES_LINE}" >> "${SUMMARY_TXT}"
+        echo "  ${SOLVER}-${EVAL_STEPS} (w=${W}${SIGMA_TAG}): ${RES_LINE}" >> "${SUMMARY_TXT}"
 
-        "${PYTHON_BIN}" - "${JSON_FILE}" "${EXP_NAME}" "${CONFIG_PATH}" "${CKPT_PATH}" "${SOLVER}" "${EVAL_STEPS}" "${W}" "${EVAL_NUM_SAMPLES}" "${RES_LINE}" <<'PYEOF'
+        "${PYTHON_BIN}" - "${JSON_FILE}" "${EXP_NAME}" "${CONFIG_PATH}" "${CKPT_PATH}" "${SOLVER}" "${EVAL_STEPS}" "${W}" "${EVAL_NUM_SAMPLES}" "${RES_LINE}" "${SDE_SIGMA:-}" "${SDE_SIGMA_MODE:-const}" "${SDE_SCORE_DRIFT:-0}" "${SDE_DENOISE_LAST_STEP:-1}" <<'PYEOF'
 import ast
 import datetime
 import json
 import os
 import sys
 
-json_file, exp_name, config_path, ckpt_path, solver, steps, w, n_samples, res_line = sys.argv[1:10]
+(
+    json_file,
+    exp_name,
+    config_path,
+    ckpt_path,
+    solver,
+    steps,
+    w,
+    n_samples,
+    res_line,
+    sde_sigma,
+    sde_sigma_mode,
+    sde_score_drift,
+    sde_denoise_last_step,
+) = sys.argv[1:14]
 data = {}
 if os.path.isfile(json_file):
     try:
@@ -114,13 +146,20 @@ data["updated_at"] = datetime.datetime.now().isoformat(timespec="seconds")
 results = data.setdefault("results", {})
 key = f"w={w}"
 w_entry = results.setdefault(key, {})
-w_entry[f"{solver}_{steps}"] = {
+entry = {
     "solver": solver,
     "steps": int(steps),
     "guidance_scale": float(w),
     "num_samples": int(n_samples),
     "fid": fid_val,
 }
+if solver == "euler_maruyama":
+    if sde_sigma:
+        entry["sde_sigma"] = float(sde_sigma)
+    entry["sde_sigma_mode"] = str(sde_sigma_mode)
+    entry["sde_score_drift"] = bool(int(sde_score_drift))
+    entry["sde_denoise_last_step"] = bool(int(sde_denoise_last_step))
+w_entry[f"{solver}_{steps}"] = entry
 
 with open(json_file, "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2, ensure_ascii=False)

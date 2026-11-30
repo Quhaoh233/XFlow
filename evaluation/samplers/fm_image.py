@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import torch
 
-from solvers.constraints import physics_sample_kwargs
+from solvers.constraints import solver_sample_kwargs
 from utils.pred_target import resolve_pred_target
 from utils.tensor_shape import flatten_x1_for_model, unflatten_x1_for_images
 from utils.registry import SAMPLER_REGISTRY
@@ -63,6 +63,7 @@ class FMImageSampler:
                         uncond_cond = conditioner.null_embed.to(cond.device).expand_as(cond)
 
                 x0 = torch.randn_like(x1)
+                extra_solver_kwargs = solver_sample_kwargs(self.cfg)
                 out = solver.sample(
                     model=model,
                     x0=x0,
@@ -72,7 +73,7 @@ class FMImageSampler:
                     uncond_cond=uncond_cond,
                     guidance_scale=float(getattr(self.cfg, "guidance_scale", 1.0)),
                     pred_target=resolve_pred_target(self.cfg),
-                    **physics_sample_kwargs(self.cfg),
+                    **extra_solver_kwargs,
                 )["x1_hat"]
                 out = unflatten_x1_for_images(out, self.cfg)
                 chunks.append(out.detach().cpu())

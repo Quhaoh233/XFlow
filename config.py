@@ -59,6 +59,16 @@ class Config:
     # Score loss parametrization: "epsilon" (Example 23 noise-pred) or "score" (raw score MSE).
     score_param: str = "epsilon"
     solver: str = "euler"
+    # Euler–Maruyama SDE solver (``solver: euler_maruyama``) options:
+    # - sde_sigma: constant σ when sde_sigma_mode='const' (default 0.01; 0.0 = deterministic Euler),
+    #   or scale factor c in σ(t)=c*sqrt(2t(1-t)) when sde_sigma_mode='bridge'.
+    sde_sigma: Optional[float] = 0.01
+    # Diffusion schedule for euler_maruyama: "const" or "bridge".
+    sde_sigma_mode: str = "const"
+    # Add Fokker–Planck score drift correction +½ σ_t² s_θ(x_t, t) (strict Flow Matching SDE).
+    sde_score_drift: bool = False
+    # Skip adding diffusion noise on the final step (i == steps - 1) to avoid residual pixel noise.
+    sde_denoise_last_step: bool = True
     # path: riemannian -> path_manifold in {euclidean, sphere}
     path_manifold: str = "euclidean"
     # path: discrete_* -> token vocabulary size
